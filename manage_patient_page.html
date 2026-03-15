@@ -1,0 +1,787 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+
+		<link rel="stylesheet" href="http://localhost/diako/template/css/font.css">
+		<link href="http://localhost/diako/template/css/bayanno.css" media="screen" rel="stylesheet" type="text/css" />
+		<link href="http://localhost/diako/template/css/reports.css" media="screen" rel="stylesheet" type="text/css" />
+		<link href="http://localhost/diako/template/css/dashboard-fixes.css" media="screen" rel="stylesheet" type="text/css" />
+		<!-- Bootstrap 2.3.2 CSS for modal functionality -->
+		<link href="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.3.2/css/bootstrap-combined.min.css" rel="stylesheet">
+
+		<!--[if lt IE 9]>
+		<script src="http://localhost/diako/template/js/html5shiv.js" type="text/javascript"></script>
+		<script src="http://localhost/diako/template/js/excanvas.js" type="text/javascript"></script>
+		<![endif]-->
+
+		<!-- Load jQuery from a reliable CDN -->
+		<script src="https://code.jquery.com/jquery-1.9.1.min.js"></script>
+		<script>
+		if (!window.jQuery) {
+		    var s = document.createElement('script');
+		    s.src = 'https://code.jquery.com/jquery-1.9.1.min.js';
+		    s.crossOrigin = 'anonymous';
+		    document.head.appendChild(s);
+		}
+		</script>
+		<!-- Bootstrap 2.3.2 JS for modal functionality -->
+		<script src="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.3.2/js/bootstrap.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+		<!-- Small helper to show CI validation and flash errors consistently -->
+
+		<!-- Robust tab activation based on URL hash with click + hashchange support -->
+		<script type="text/javascript">
+		(function($){
+		    function activateHashTab() {
+		        var hash = window.location.hash;
+		        if (hash && hash.length > 1) {
+		            var $link = $('a[href="' + hash + '"][data-toggle="tab"]');
+		            if ($link.length) {
+		                if (typeof $.fn.tab === 'function') {
+		                    $link.tab('show');
+		                } else {
+		                    $('.nav-tabs li').removeClass('active');
+		                    $('.tab-pane').removeClass('active');
+		                    $link.parent('li').addClass('active');
+		                    $(hash).addClass('active');
+		                }
+		            }
+		        }
+		    }
+
+		    // Activate tab on click and update URL hash so reload preserves selected tab
+		    $(document).on('click', 'a[data-toggle="tab"]', function(e){
+		        var target = $(this).attr('href');
+		        if (target && target.indexOf('#') === 0) {
+		            e.preventDefault();
+		            if (typeof $.fn.tab === 'function') {
+		                $(this).tab('show');
+		            } else {
+		                $('.nav-tabs li').removeClass('active');
+		                $('.tab-pane').removeClass('active');
+		                $(this).parent('li').addClass('active');
+		                $(target).addClass('active');
+		            }
+		            if (window.history && history.replaceState) {
+		                history.replaceState(null, '', target);
+		            } else {
+		                window.location.hash = target;
+		            }
+		        }
+		    });
+
+		    // Initial activation + respond to hash changes
+		    $(function(){ activateHashTab(); });
+		    $(window).on('hashchange', activateHashTab);
+		})(jQuery);
+		</script>
+
+        <title>Manage Patient | DIAKO SPECIALIST HOSPITAL-YIKENE</title>
+    </head>
+    
+<body>
+    <div class="navbar navbar-top navbar-inverse">
+	<div class="navbar-inner">
+		<div class="container-fluid">
+			<a class="brand" href="http://localhost/diako/">
+                                    <img src="http://localhost/diako/uploads/logo.png" style="height: 30px; vertical-align: middle; margin-right: 10px;" />
+                                DIAKO SPECIALIST HOSPITAL            </a>
+
+			<!-- the new toggle buttons -->
+			<ul class="nav pull-right">
+				<li class="toggle-primary-sidebar hidden-desktop" data-toggle="collapse" data-target=".nav-collapse-primary"><button type="button" class="btn btn-navbar"><i class="icon-th-list"></i></button></li>
+				<li class="hidden-desktop" data-toggle="collapse" data-target=".nav-collapse-top"><button type="button" class="btn btn-navbar"><i class="icon-align-justify"></i></button></li>
+			</ul>
+
+			<div class="nav-collapse nav-collapse-top collapse">
+				<ul class="nav pull-right">
+					<li class="dropdown">
+					<a href="#" class="dropdown-toggle" data-toggle="dropdown">Account <b class="caret"></b></a>
+					<!-- Account Selector -->
+                    <ul class="dropdown-menu">
+                    	<li class="with-image">
+                        	<span>
+                            Liam Moore
+                            </span>
+                        </li>
+                    	<li class="divider"></li>
+						<li><a href="http://localhost/diako/index.php?admin/manage_profile">
+                        		<i class="icon-user"></i><span>Profile</span></a></li>
+						<li><a href="http://localhost/diako/index.php?login/logout" id="logout-link" class="logout-button">
+						<i class="icon-off"></i><span>Logout</span></a></li>
+					</ul>
+                	<!-- Account Selector -->
+					</li>
+				</ul>
+
+                <ul class="nav pull-right">
+					<li class="dropdown">
+					<a href="#" ><i class="icon-user"></i>admin panel </a>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div id="logout-modal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="logout-modal-label" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <h3 id="logout-modal-label">Logout Confirmation</h3>
+    </div>
+    <div class="modal-body">
+        <p>Are you sure you want to logout?</p>
+    </div>
+    <div class="modal-footer">
+        <button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button>
+        <button id="confirm-logout" class="btn btn-danger">Logout</button>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    var logoutUrl = 'http://localhost/diako/index.php?login/logout';
+    // If Bootstrap modal is available, use confirmation modal
+    if (typeof $ !== 'undefined' && typeof $.fn.modal !== 'undefined') {
+        $('#logout-link').on('click', function(e) {
+            e.preventDefault();
+            $('#logout-modal').modal('show');
+        });
+        $('#confirm-logout').on('click', function() {
+            $('#confirm-logout').html('<i class="icon-spinner icon-spin"></i> Logging out...').attr('disabled', 'disabled');
+            $.ajax({
+                url: logoutUrl,
+                type: 'POST',
+                dataType: 'json',
+                success: function(response) {
+                    if (response && response.status === 'success' && response.redirect_url) {
+                        setTimeout(function() { window.location.href = response.redirect_url; }, 500);
+                    } else {
+                        window.location.href = logoutUrl; // Fallback redirect
+                    }
+                },
+                error: function() {
+                    window.location.href = logoutUrl; // Hard redirect on error
+                }
+            });
+        });
+    } else {
+        // If no modal plugin, clicking the link performs a normal navigation logout
+        $('#logout-link').attr('href', logoutUrl);
+    }
+});
+</script>
+    <div class="sidebar-background">
+	<div class="primary-sidebar-background">
+	</div>
+</div>
+<div class="primary-sidebar">
+	<!-- Main nav -->
+    <br />
+    <div style="text-align:center;">
+    	<a href="http://localhost/diako/">
+        	<img src="http://localhost/diako/uploads/hmslg.png" />
+        </a>
+    </div>
+   	<br />
+	<ul class="nav nav-collapse collapse nav-collapse-primary">
+        <!------dashboard----->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/dashboard" >
+					<i class="icon-desktop icon-2x"></i>
+					<span>Dashboard</span>
+				</a>
+		</li>
+        <!------department----->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_department" >
+					<i class="icon-sitemap icon-2x"></i>
+					<span>Department</span>
+				</a>
+		</li>
+        <!------doctor----->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_doctor" >
+					<i class="icon-user-md icon-2x"></i>
+					<span>Doctor</span>
+				</a>
+		</li>
+        <!------patient----->
+		<li class="dark-nav active">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_patient" >
+					<i class="icon-user icon-2x"></i>
+					<span>Patient</span>
+				</a>
+		</li>
+        <!------nurse----->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_nurse" >
+					<i class="icon-plus-sign-alt icon-2x"></i>
+					<span>Nurse</span>
+				</a>
+		</li>
+        <!------pharmacist----->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_pharmacist" >
+					<i class="icon-medkit icon-2x"></i>
+					<span>Pharmacist</span>
+				</a>
+		</li>
+        <!------laboratorist----->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_laboratorist" >
+					<i class="icon-beaker icon-2x"></i>
+					<span>Laboratorist</span>
+				</a>
+		</li>
+        <!------accountant----->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_accountant" >
+					<i class="icon-money icon-2x"></i>
+					<span>Accountant</span>
+				</a>
+		</li>
+		<!------manage hospital------>
+		<li class="dark-nav ">
+			<span class="glow"></span>
+            <a class="accordion-toggle  " data-toggle="collapse" href="#view_hospital_submenu" >
+                <i class="icon-screenshot icon-2x"></i>
+                <span>Monitor Hospital<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="view_hospital_submenu" class="collapse ">
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_appointment">
+                      <i class="icon-exchange"></i> View Appointment
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_payment">
+                      <i class="icon-money"></i> View Payment
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_bed_status">
+                      <i class="icon-hdd"></i> View Bed Status
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_blood_bank">
+                      <i class="icon-tint"></i> View Blood Bank
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_medicine">
+                      <i class="icon-medkit"></i> View Medicine
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_report/operation">
+                      <i class="icon-reorder"></i> View Operation
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_report/birth">
+                      <i class="icon-github-alt"></i> View Birth Report
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/view_report/death">
+                      <i class="icon-user"></i> View Death Report
+                  </a>
+                </li>
+            </ul>
+		</li>
+        <!------system settings------>
+		<li class="dark-nav ">
+			<span class="glow"></span>
+            <a class="accordion-toggle  " data-toggle="collapse" href="#settings_submenu" >
+                <i class="icon-wrench icon-2x"></i>
+                <span>Settings<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="settings_submenu" class="collapse ">
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/manage_noticeboard">
+                      <i class="icon-columns"></i> Manage Noticeboard
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/system_settings">
+                      <i class="icon-h-sign"></i> System Settings
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/manage_language">
+                      <i class="icon-globe"></i> Manage Language
+                  </a>
+                </li>
+                <li class="">
+                  <a href="http://localhost/diako/index.php?admin/backup_restore">
+                      <i class="icon-download-alt"></i> Backup Restore
+                  </a>
+                </li>
+            </ul>
+		</li>
+		<!------manage own profile--->
+		<li class="">
+			<span class="glow"></span>
+				<a href="http://localhost/diako/index.php?admin/manage_profile" >
+					<i class="icon-lock icon-2x"></i>
+					<span>Profile</span>
+				</a>
+		</li>
+	</ul>
+</div>
+    <div class="main-content">
+		        <div class="container-fluid" >
+            <div class="row-fluid">
+                <div class="area-top clearfix">
+                    <div class="pull-left header">
+                        <h3 class="title">
+                        <i class="icon-info-sign"></i>
+                        Manage Patient </h3>
+                    </div>
+                    <ul class="inline pull-right sparkline-box">
+                        <li class="sparkline-row">
+                            <h4 class="green">
+                                <span>Doctor</span> 
+                                14                            </h4>
+                        </li>
+                        <li class="sparkline-row">
+                            <h4 class="red">
+                                <span>Patient</span> 
+                                15                            </h4>
+                        </li>
+                        <li class="sparkline-row">
+                            <h4 class="green">
+                                <span>Nurse</span> 
+                                17                            </h4>
+                        </li>
+                        <li class="sparkline-row">
+                            <h4 class="blue">
+                                <span>Pharmacist</span> 
+                                4                            </h4>
+                        </li>
+                        <li class="sparkline-row">
+                            <h4 class="red">
+                                <span>Laboratorist</span> 
+                                7                            </h4>
+                        </li>
+                        <li class="sparkline-row">
+                            <h4 class="green">
+                                <span>Accountant</span> 
+                                3                            </h4>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+		<div class="container-fluid padded">
+            <div class="box">
+				<div class="box-header">
+					<!------CONTROL TABS START------->
+					<ul class="nav nav-tabs nav-tabs-left">
+						<li class="active">
+						<a href="#list" data-toggle="tab"><i class="icon-align-justify"></i> 
+							Patient List                    	</a></li>
+						<li>
+						<a href="#add" data-toggle="tab"><i class="icon-plus"></i>
+							Add Patient                    	</a></li>
+					</ul>
+					<!------CONTROL TABS END------->
+				</div>
+				<div class="box-content padded">
+					<div class="tab-content">
+						<!----TABLE LISTING STARTS--->
+						<div class="tab-pane box active" id="list">
+							<table cellpadding="0" cellspacing="0" border="0" class="dTable responsive table-hover">
+								<thead>
+									<tr>
+										<th><div>#</div></th>
+										<th><div>Patient Name</div></th>
+										<th><div>Age</div></th>
+										<th><div>Sex</div></th>
+										<th><div>Blood Group</div></th>
+										<th><div>Birth Date</div></th>
+										<th><div>Options</div></th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td>1</td>
+										<td>Marc Jones</td>
+										<td>34</td>
+										<td>male</td>
+										<td>B+</td>
+										<td>03/04/1981</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/1"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/1" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>2</td>
+										<td>Thomas</td>
+										<td>32</td>
+										<td>male</td>
+										<td>AB+</td>
+										<td>03/31/1990</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/3"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/3" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>3</td>
+										<td>Elon Depp</td>
+										<td>27</td>
+										<td>male</td>
+										<td>A-</td>
+										<td>12/14/1993</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/4"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/4" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>4</td>
+										<td>Kyle E. Moore</td>
+										<td>28</td>
+										<td>male</td>
+										<td>AB+</td>
+										<td>04/14/1994</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/5"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/5" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>5</td>
+										<td>Chester H. Smith</td>
+										<td>23</td>
+										<td>male</td>
+										<td>O+</td>
+										<td>04/06/1999</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/6"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/6" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>6</td>
+										<td>Sherie A. Phipps</td>
+										<td>32</td>
+										<td>female</td>
+										<td>B+</td>
+										<td>04/01/1990</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/7"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/7" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>7</td>
+										<td>Julie J. Gentry</td>
+										<td>32</td>
+										<td>female</td>
+										<td>B+</td>
+										<td>02/03/1990</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/8"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/8" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>8</td>
+										<td>Robert L. Thompson</td>
+										<td>31</td>
+										<td>male</td>
+										<td>A-</td>
+										<td>06/03/1990</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/9"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/9" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>9</td>
+										<td>Yesenia J. Denby</td>
+										<td>24</td>
+										<td>female</td>
+										<td>B-</td>
+										<td>07/08/1997</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/10"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/10" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>10</td>
+										<td>Matthew J. Davis</td>
+										<td>21</td>
+										<td>male</td>
+										<td>O+</td>
+										<td>01/05/2000</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/11"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/11" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>11</td>
+										<td>Christian R. Bergstrom</td>
+										<td>24</td>
+										<td>male</td>
+										<td>O-</td>
+										<td>03/23/1998</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/12"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/12" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>12</td>
+										<td>Roy J. Woods</td>
+										<td>42</td>
+										<td>male</td>
+										<td>O+</td>
+										<td>02/12/1980</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/13"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/13" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>13</td>
+										<td>Misty A. Brennen</td>
+										<td>46</td>
+										<td>female</td>
+										<td>A+</td>
+										<td>04/28/1975</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/14"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/14" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>14</td>
+										<td>Francis Thomason</td>
+										<td>54</td>
+										<td>male</td>
+										<td>B+</td>
+										<td>02/17/1968</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/15"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/15" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+									<tr>
+										<td>15</td>
+										<td>Mary Rockwell</td>
+										<td>35</td>
+										<td>female</td>
+										<td>A+</td>
+										<td>04/10/1987</td>
+										<td align="center">
+											<a href="http://localhost/diako/index.php?admin/manage_patient/edit/16"
+												rel="tooltip" data-placement="top" data-original-title="Edit" class="btn btn-primary">
+													<i class="icon-wrench"></i>
+											</a>
+											<a href="http://localhost/diako/index.php?admin/manage_patient/delete/16" onclick="return confirm('delete?')"
+												rel="tooltip" data-placement="top" data-original-title="Delete" class="btn btn-danger">
+													<i class="icon-trash"></i>
+											</a>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<!----TABLE LISTING ENDS--->
+						<!----CREATION FORM STARTS---->
+						<div class="tab-pane box" id="add" style="padding: 5px">
+							<div class="box-content">
+								<form action="http://localhost/diako/index.php/admin/manage_patient/create" method="post" accept-charset="utf-8" class="form-horizontal validatable">
+									<div class="padded">
+										<div class="control-group">
+											<label class="control-label" for="name">Name</label>
+											<div class="controls">
+												<input type="text" class="validate[required]" name="name" id="name" autocomplete="name"/>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="email">Email</label>
+											<div class="controls">
+												<input type="text" class="validate[required]" name="email" id="email" autocomplete="email"/>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="password">Password</label>
+											<div class="controls">
+												<input type="password" class="validate[required]" name="password" id="password" autocomplete="new-password"/>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="address">Address</label>
+											<div class="controls">
+												<input type="text" class="" name="address" id="address" autocomplete="street-address"/>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="phone">Phone</label>
+											<div class="controls">
+												<input type="text" class="" name="phone" id="phone" autocomplete="tel"/>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="sex">Sex</label>
+											<div class="controls">
+												<select name="sex" class="uniform" style="width:100%;" id="sex" autocomplete="sex">
+													<option value="male">Male</option>
+													<option value="female">Female</option>
+												</select>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="birth_date">Birth Date</label>
+											<div class="controls">
+												<input type="text"  class="datepicker fill-up"  name="birth_date" id="birth_date" autocomplete="bday"/>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="age">Age</label>
+											<div class="controls">
+												<input type="number" class="" name="age" id="age"/>
+											</div>
+										</div>
+										<div class="control-group">
+											<label class="control-label" for="blood_group">Blood Group</label>
+											<div class="controls">
+												<select name="blood_group" class="uniform" style="width:100%;" id="blood_group">
+													<option value="A+">A+</option>
+													<option value="A-">A-</option>
+													<option value="B+">B+</option>
+													<option value="B-">B-</option>
+													<option value="AB+">AB+</option>
+													<option value="AB-">AB-</option>
+													<option value="O+">O+</option>
+													<option value="O-">O-</option>
+												</select>
+											</div>
+										</div>
+									</div>
+									<div class="form-actions">
+										<button type="submit" class="btn btn-success">Add Patient</button>
+									</div>
+								</form>
+							</div>
+						</div>
+						<!----CREATION FORM ENDS--->
+					</div>
+				</div>
+			</div>
+        </div>        
+	    <div style="clear:both;color:#aaa; padding:20px;">
+    	<hr /><center>&copy; 2026 Diago Specialist  Hospital - Developed by AneTech consortiumal </center>
+    </div>
+    </div>
+</body>
+</html>
